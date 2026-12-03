@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `rusqlite` `blob` feature
+
 ### Changed
 - Updated `rusqlite` to `0.43.0`
 

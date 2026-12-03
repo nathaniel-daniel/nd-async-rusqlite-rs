@@ -29,6 +29,9 @@ array = ["rusqlite/array"]
 # Activate the rusqlite "backup" feature
 backup = ["rusqlite/backup"]
 
+# Activate the rusqlite "blob" feature
+blob = ["rusqlite/blob"]
+
 # Activate the rusqlite "bundled" feature
 bundled = ["rusqlite/bundled"]
 

@@ -18,6 +18,7 @@
 //! | ------------- | ------------------------------------------------------------------------- |
 //! | array         | Enable rusqlite's `array` feature                                         |
 //! | backup        | Enable rusqlite's `backup` feature                                        |
+//! | blob          | Enable rusqlite's `blob` feature                                          |
 //! | bundled       | Enable rusqlite's `bundled` feature                                       |
 //! | cache         | Enable rusqlite's `cache` feature                                         |
 //! | fallible_uint | Enable rusqlite's `fallible_uint` feature                                 |
