@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
-- `rusqlite` `blob` feature
+- Added `rusqlite` `blob` feature
 
 ### Changed
 
@@ -17,3 +19,4 @@
 - Initial release
 
 [0.1.0]: https://github.com/nathaniel-daniel/nd-async-rusqlite-rs/releases/tag/v0.1.0
+[0.2.0]: https://github.com/nathaniel-daniel/nd-async-rusqlite-rs/releases/tag/v0.2.0
