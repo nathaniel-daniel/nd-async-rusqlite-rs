@@ -3,7 +3,7 @@ name = "nd-async-rusqlite"
 version = "0.1.0"
 authors = [ "Nathaniel Daniel <nathaniel.daniel12@gmail.com>" ]
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89.0"
 description = "Utilities for accessing an Sqlite database via rusqlite in an async runtime."
 readme = "README.md"
 repository = "https://github.com/nathaniel-daniel/nd-async-rusqlite-rs"
@@ -13,7 +13,7 @@ categories = ["asynchronous", "database"]
 
 
 [dependencies]
-rusqlite = "0.40.2"
+rusqlite = "0.43.0"
 tokio = { version = "1.54.1", features = ["sync"] }
 
 # wal-pool
