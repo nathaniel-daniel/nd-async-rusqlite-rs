@@ -1,9 +1,9 @@
 [graph]
 targets = [
-    { triple = "x86_64-unknown-linux-gnu" },
-    { triple = "x86_64-unknown-linux-musl" },
-    { triple = "x86_64-apple-darwin" },
-    { triple = "x86_64-pc-windows-msvc" },
+  { triple = "x86_64-unknown-linux-gnu" },
+  { triple = "x86_64-unknown-linux-musl" },
+  { triple = "x86_64-apple-darwin" },
+  { triple = "x86_64-pc-windows-msvc" },
 ]
 
 [advisories]
@@ -12,7 +12,7 @@ ignore = []
 [licenses]
 confidence-threshold = 0.93
 private = { ignore = true }
-allow = [ "Apache-2.0", "MIT", "Unicode-3.0", "Zlib" ]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
 exceptions = []
 
 [bans]
@@ -23,5 +23,5 @@ skip = []
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-registry = [ "https://github.com/rust-lang/crates.io-index" ]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 allow-git = []

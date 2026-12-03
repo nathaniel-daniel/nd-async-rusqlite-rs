@@ -1,9 +1,5 @@
-PRETTIER = pnpx prettier
+OXFMT = pnpx oxfmt
 
-.PHONY: fmt-md
-fmt-md:
-	$(PRETTIER) README.md CHANGELOG.md --write
-	
-.PHONY: fmt-ci
-fmt-ci:
-	$(PRETTIER) .github --write
+.PHONY: fmt
+fmt:
+	$(OXFMT) README.md CHANGELOG.md .github deny.toml **/Cargo.toml

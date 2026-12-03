@@ -8,9 +8,9 @@ license = "MIT OR Apache-2.0"
 anyhow = "1.0.105"
 async-trait = "0.1.92"
 csv = "1.4.0"
-nd-async-rusqlite = { path = "..", features = [ "wal-pool" ] }
+nd-async-rusqlite = { path = "..", features = ["wal-pool"] }
 r2d2 = "0.8.10"
 r2d2_sqlite = "0.38.0"
-rand = { version = "0.10.4", features = [ "std_rng" ], default-features = false }
-tokio = { version = "1.54.1", features = [ "rt-multi-thread" ] }
+rand = { version = "0.10.4", features = ["std_rng"], default-features = false }
+tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
 tokio-rusqlite = "0.10.0"
