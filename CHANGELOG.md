@@ -7,6 +7,7 @@
 - `rusqlite` `blob` feature
 
 ### Changed
+
 - Updated `rusqlite` to `0.43.0`
 
 ## [0.1.0] - 2026-10-24
