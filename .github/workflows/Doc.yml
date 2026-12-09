@@ -16,7 +16,7 @@ jobs:
         uses: dtolnay/rust-toolchain@1.89.0
 
       - name: Build Documentation
-        run: cargo doc --workspace --no-deps --all-features
+        run: cargo doc --locked --workspace --no-deps --all-features
 
       - name: Deploy Docs
         uses: peaceiris/actions-gh-pages@v4
