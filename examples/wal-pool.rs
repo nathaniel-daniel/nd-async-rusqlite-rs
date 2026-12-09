@@ -85,7 +85,7 @@ WHERE
 
     println!("Id: {id}, first_name: {first_name}, last_name: {last_name}");
 
-    pool.close().await.expect("An error occured while closing");
+    pool.close().await.expect("An error occurred while closing");
 }
 
 #[cfg(not(feature = "wal-pool"))]

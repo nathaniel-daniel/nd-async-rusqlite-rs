@@ -52,12 +52,12 @@ impl DatabaseImpl for nd_async_rusqlite::AsyncConnection {
         Ok(())
     }
 
-    async fn read(&self, _name: String) -> anyhow::Result<Vec<User>> {
+    async fn read(&self, name: String) -> anyhow::Result<Vec<User>> {
         let users = self
             .access(move |database| {
                 let users = database
                     .prepare_cached(GET_USERS_SQL)?
-                    .query_map(named_params! {}, |row| {
+                    .query_map(named_params! { ":name": name }, |row| {
                         let name = row.get("name")?;
                         let value = row.get("value")?;
 

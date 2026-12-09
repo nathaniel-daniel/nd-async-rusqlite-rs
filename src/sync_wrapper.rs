@@ -2,7 +2,6 @@
 ///
 /// Inspired by <https://internals.rust-lang.org/t/what-shall-sync-mean-across-an-await/12020/2>.
 #[repr(transparent)]
-#[derive(Debug)]
 pub struct SyncWrapper<T>(T);
 
 impl<T> SyncWrapper<T> {
@@ -22,3 +21,9 @@ impl<T> SyncWrapper<T> {
 // Safety:
 // * This is safe as this type is useless with just an immutable reference.
 unsafe impl<T> Sync for SyncWrapper<T> where T: Send {}
+
+impl<T> std::fmt::Debug for SyncWrapper<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("SyncWrapper").finish()
+    }
+}

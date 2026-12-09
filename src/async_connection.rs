@@ -76,7 +76,7 @@ impl AsyncConnection {
     ///
     /// When this function returns,
     /// the database will be closed no matter the value of the return.
-    /// The return value will return errors that occured while closing.
+    /// The return value will return errors that occurred while closing.
     ///
     /// # Examples
     /// ```no_run
@@ -155,7 +155,7 @@ impl AsyncConnection {
         T: Send + 'static,
     {
         // TODO: We should make this a function and have it return a named Future.
-        // This will allow users to avoid spawning a seperate task for each database call.
+        // This will allow users to avoid spawning a separate task for each database call.
 
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.inner

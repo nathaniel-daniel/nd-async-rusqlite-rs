@@ -23,7 +23,7 @@ use tokio::task::JoinSet;
 const NAMES_TXT: &str = include_str!("./names.txt");
 static NAMES: LazyLock<Vec<&str>> = LazyLock::new(|| {
     NAMES_TXT
-        .split('\n')
+        .lines()
         .filter(|value| !value.is_empty())
         .collect()
 });

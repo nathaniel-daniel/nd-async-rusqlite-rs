@@ -19,7 +19,7 @@ This simple connection pool will maintain a user-specified number of readers and
 | bundled       | Enable rusqlite's `bundled` feature                                       |
 | cache         | Enable rusqlite's `cache` feature                                         |
 | fallible_uint | Enable rusqlite's `fallible_uint` feature                                 |
-| functions     | Enable rusqlite's `function` feature                                      |
+| functions     | Enable rusqlite's `functions` feature                                     |
 | time          | Enable rusqlite's `time` feature                                          |
 | trace         | Enable rusqlite's `trace` feature                                         |
 | url           | Enable rusqlite's `url` feature                                           |
@@ -116,7 +116,7 @@ async fn main() {
     connection
         .close()
         .await
-        .expect("An error occured while closing");
+        .expect("An error occurred while closing");
 }
 ```
 
@@ -209,7 +209,7 @@ WHERE
 
     println!("Id: {id}, first_name: {first_name}, last_name: {last_name}");
 
-    pool.close().await.expect("An error occured while closing");
+    pool.close().await.expect("An error occurred while closing");
 }
 ```
 

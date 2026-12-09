@@ -18,8 +18,8 @@ enum Message {
 
 /// An asynchronous interface to a pool of SQLite connections on a thread pool, designed for WAL mode.
 ///
-/// `WalPool` executes database operations on a background thead pool.
-/// The pool consistsof 1 writer thread and a user-configurable number of reader threads,
+/// `WalPool` executes database operations on a background thread pool.
+/// The pool consists of 1 writer thread and a user-configurable number of reader threads,
 /// allowing async code to use `rusqlite` without blocking.
 ///
 /// # Examples
@@ -126,7 +126,7 @@ impl WalPool {
         T: Send + 'static,
     {
         // TODO: We should make this a function and have it return a named Future.
-        // This will allow users to avoid spawning a seperate task for each database call.
+        // This will allow users to avoid spawning a separate task for each database call.
 
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.inner
@@ -186,7 +186,7 @@ impl WalPool {
         T: Send + 'static,
     {
         // TODO: We should make this a function and have it return a named Future.
-        // This will allow users to avoid spawning a seperate task for each database call.
+        // This will allow users to avoid spawning a separate task for each database call.
 
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.inner
@@ -216,7 +216,7 @@ impl WalPool {
     ///
     /// When this function returns,
     /// the pool will be closed no matter the value of the return.
-    /// The return value will return the last error that occured while closing.
+    /// The return value will return the last error that occurred while closing.
     pub async fn close(&self) -> Result<(), Error> {
         let mut last_error = Ok(());
 
@@ -269,6 +269,7 @@ struct InnerWalPool {
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::test::remove_database;
     use std::path::Path;
     use std::sync::atomic::AtomicBool;
     use std::sync::atomic::AtomicUsize;
@@ -289,13 +290,7 @@ mod test {
         std::fs::create_dir_all(temp_path).expect("Failed to create temp dir");
 
         let connection_path = temp_path.join("wal-pool-sanity.db");
-        match std::fs::remove_file(&connection_path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => {
-                panic!("Failed to remove old database: {error:?}");
-            }
-        }
+        remove_database(&connection_path);
 
         let writer_init_fn_called = Arc::new(AtomicBool::new(false));
         let num_reader_init_fn_called = Arc::new(AtomicUsize::new(0));
@@ -351,13 +346,16 @@ mod test {
         connection
             .close()
             .await
-            .expect("An error occured while closing");
+            .expect("An error occurred while closing");
     }
 
     #[tokio::test]
     async fn init_fn_panics() {
         let temp_path = Path::new("test-temp");
+        std::fs::create_dir_all(temp_path).expect("Failed to create temp dir");
+
         let connection_path = temp_path.join("wal-pool-init_fn_panics.db");
+        remove_database(&connection_path);
 
         WalPool::builder()
             .writer_setup(move |_connection| {

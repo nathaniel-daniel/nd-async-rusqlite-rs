@@ -84,5 +84,5 @@ async fn main() {
     connection
         .close()
         .await
-        .expect("An error occured while closing");
+        .expect("An error occurred while closing");
 }
