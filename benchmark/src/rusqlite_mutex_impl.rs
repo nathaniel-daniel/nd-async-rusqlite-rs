@@ -62,7 +62,7 @@ impl DatabaseImpl for Arc<Mutex<rusqlite::Connection>> {
         Ok(())
     }
 
-    async fn read(&self, _name: String) -> anyhow::Result<Vec<User>> {
+    async fn read(&self, name: String) -> anyhow::Result<Vec<User>> {
         let self_clone = self.clone();
 
         let users = tokio::task::spawn_blocking(move || {
@@ -70,7 +70,7 @@ impl DatabaseImpl for Arc<Mutex<rusqlite::Connection>> {
 
             let users = connection
                 .prepare_cached(GET_USERS_SQL)?
-                .query_map(named_params! {}, |row| {
+                .query_map(named_params! { ":name": name }, |row| {
                     let name = row.get("name")?;
                     let value = row.get("value")?;
 
