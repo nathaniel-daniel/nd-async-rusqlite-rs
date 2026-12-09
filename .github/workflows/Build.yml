@@ -27,6 +27,8 @@ jobs:
 
       - name: Install Toolchain
         uses: dtolnay/rust-toolchain@1.89.0
+        with:
+          components: clippy, rustfmt
 
       - name: Fmt
         run: cargo fmt --all -- --check
@@ -53,6 +55,8 @@ jobs:
 
       - name: Install Toolchain
         uses: dtolnay/rust-toolchain@1.89.0
+        with:
+          components: clippy, rustfmt
 
       - name: Cache
         uses: actions/cache@v6
