@@ -22,7 +22,7 @@
 //! | bundled       | Enable rusqlite's `bundled` feature                                       |
 //! | cache         | Enable rusqlite's `cache` feature                                         |
 //! | fallible_uint | Enable rusqlite's `fallible_uint` feature                                 |
-//! | functions     | Enable rusqlite's `function` feature                                      |
+//! | functions     | Enable rusqlite's `functions` feature                                     |
 //! | time          | Enable rusqlite's `time` feature                                          |
 //! | trace         | Enable rusqlite's `trace` feature                                         |
 //! | url           | Enable rusqlite's `url` feature                                           |
