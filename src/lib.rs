@@ -118,7 +118,7 @@
 //!     connection
 //!         .close()
 //!         .await
-//!         .expect("An error occured while closing");
+//!         .expect("An error occurred while closing");
 //! }
 //! ```
 //!
@@ -215,7 +215,7 @@
 //!
 //!     println!("Id: {id}, first_name: {first_name}, last_name: {last_name}");
 //!
-//!     pool.close().await.expect("An error occured while closing");
+//!     pool.close().await.expect("An error occurred while closing");
 //! }
 //! ```
 
@@ -369,6 +369,6 @@ mod test {
         connection
             .close()
             .await
-            .expect("An error occured while closing");
+            .expect("An error occurred while closing");
     }
 }

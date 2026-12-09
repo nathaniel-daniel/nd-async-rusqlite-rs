@@ -87,7 +87,7 @@ fn async_connection_thread_impl(
             connection
         }
         Err(error) => {
-            // Don't care if we succed since we should exit in either case.
+            // Don't care if we succeed since we should exit in either case.
             let _ = connection_open_tx.send(Err(error)).is_ok();
             return;
         }

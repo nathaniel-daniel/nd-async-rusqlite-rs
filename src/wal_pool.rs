@@ -18,8 +18,8 @@ enum Message {
 
 /// An asynchronous interface to a pool of SQLite connections on a thread pool, designed for WAL mode.
 ///
-/// `WalPool` executes database operations on a background thead pool.
-/// The pool consistsof 1 writer thread and a user-configurable number of reader threads,
+/// `WalPool` executes database operations on a background thread pool.
+/// The pool consists of 1 writer thread and a user-configurable number of reader threads,
 /// allowing async code to use `rusqlite` without blocking.
 ///
 /// # Examples
@@ -126,7 +126,7 @@ impl WalPool {
         T: Send + 'static,
     {
         // TODO: We should make this a function and have it return a named Future.
-        // This will allow users to avoid spawning a seperate task for each database call.
+        // This will allow users to avoid spawning a separate task for each database call.
 
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.inner
@@ -186,7 +186,7 @@ impl WalPool {
         T: Send + 'static,
     {
         // TODO: We should make this a function and have it return a named Future.
-        // This will allow users to avoid spawning a seperate task for each database call.
+        // This will allow users to avoid spawning a separate task for each database call.
 
         let (tx, rx) = tokio::sync::oneshot::channel();
         self.inner
@@ -216,7 +216,7 @@ impl WalPool {
     ///
     /// When this function returns,
     /// the pool will be closed no matter the value of the return.
-    /// The return value will return the last error that occured while closing.
+    /// The return value will return the last error that occurred while closing.
     pub async fn close(&self) -> Result<(), Error> {
         let mut last_error = Ok(());
 
@@ -351,7 +351,7 @@ mod test {
         connection
             .close()
             .await
-            .expect("An error occured while closing");
+            .expect("An error occurred while closing");
     }
 
     #[tokio::test]

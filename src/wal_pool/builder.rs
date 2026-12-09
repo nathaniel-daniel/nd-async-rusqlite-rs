@@ -205,7 +205,7 @@ fn connection_thread_impl(
     let mut connection = match open_result {
         Ok(connection) => connection,
         Err(error) => {
-            // Don't care if we succed since we should exit in either case.
+            // Don't care if we succeed since we should exit in either case.
             let _ = connection_open_tx.send(Err(Error::Rusqlite(error))).is_ok();
             return;
         }
@@ -214,7 +214,7 @@ fn connection_thread_impl(
     // If WAL mode fails to enable, we should exit.
     // This abstraction is fairly worthless outside of WAL mode.
     if let Err(error) = set_wal_journal_mode(&connection) {
-        // Don't care if we succed since we should exit in either case.
+        // Don't care if we succeed since we should exit in either case.
         let _ = connection_open_tx.send(Err(error)).is_ok();
         return;
     }
