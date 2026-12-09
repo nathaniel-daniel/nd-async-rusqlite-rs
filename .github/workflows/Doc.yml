@@ -12,6 +12,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Install Toolchain
+        uses: dtolnay/rust-toolchain@1.89.0
+
       - name: Build Documentation
         run: cargo doc --workspace --no-deps --all-features
 
