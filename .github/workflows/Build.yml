@@ -32,7 +32,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --tests --all --all-features -- -D warnings
+        run: cargo clippy --tests --workspace --all-features -- -D warnings
 
   deny:
     name: Deny
