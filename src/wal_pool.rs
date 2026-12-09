@@ -269,6 +269,7 @@ struct InnerWalPool {
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::test::remove_database;
     use std::path::Path;
     use std::sync::atomic::AtomicBool;
     use std::sync::atomic::AtomicUsize;
@@ -289,13 +290,7 @@ mod test {
         std::fs::create_dir_all(temp_path).expect("Failed to create temp dir");
 
         let connection_path = temp_path.join("wal-pool-sanity.db");
-        match std::fs::remove_file(&connection_path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => {
-                panic!("Failed to remove old database: {error:?}");
-            }
-        }
+        remove_database(&connection_path);
 
         let writer_init_fn_called = Arc::new(AtomicBool::new(false));
         let num_reader_init_fn_called = Arc::new(AtomicUsize::new(0));
@@ -357,7 +352,10 @@ mod test {
     #[tokio::test]
     async fn init_fn_panics() {
         let temp_path = Path::new("test-temp");
+        std::fs::create_dir_all(temp_path).expect("Failed to create temp dir");
+
         let connection_path = temp_path.join("wal-pool-init_fn_panics.db");
+        remove_database(&connection_path);
 
         WalPool::builder()
             .writer_setup(move |_connection| {

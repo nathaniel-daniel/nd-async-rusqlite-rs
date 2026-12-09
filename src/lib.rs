@@ -323,6 +323,27 @@ mod test {
     const _ERROR_IS_SYNC: () = _assert_sync::<Error>();
     const _ERROR_HAS_A_STATIC_LIFETIME: () = _assert_static_lifetime::<Error>();
 
+    fn try_remove_file<P>(path: P) -> std::io::Result<()>
+    where
+        P: AsRef<Path>,
+    {
+        match std::fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Remove a database file and accompanying WAL files.
+    pub(crate) fn remove_database(path: &Path) {
+        try_remove_file(path).expect("Failed to remove database");
+        for suffix in ["-wal", "-shm"] {
+            let mut path = path.as_os_str().to_owned();
+            path.push(suffix);
+            try_remove_file(path).expect("Failed to remove database");
+        }
+    }
+
     #[tokio::test]
     async fn sanity() {
         let temp_path = Path::new("test-temp");
@@ -335,13 +356,7 @@ mod test {
         assert!(matches!(connection_error, Error::Rusqlite(_)));
 
         let connection_path = temp_path.join("sanity.db");
-        match std::fs::remove_file(&connection_path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => {
-                panic!("Failed to remove old database: {error:?}");
-            }
-        }
+        remove_database(&connection_path);
 
         let connection = AsyncConnection::builder()
             .open(connection_path)
