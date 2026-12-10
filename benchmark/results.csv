@@ -1,6 +1,6 @@
 label,time
-nd_async_rusqlite::AsyncConnection,1020
-nd_async_rusqlite::WalPool,1042
-Arc<Mutex<rusqlite::Connection>>,1868
-tokio_rusqlite::Connection,1061
-r2d2::Pool<r2d2_sqlite::SqliteConnectionManager>,2357
+nd_async_rusqlite::AsyncConnection,24074
+nd_async_rusqlite::WalPool,8914
+Arc<Mutex<rusqlite::Connection>>,28339
+tokio_rusqlite::Connection,25933
+r2d2::Pool<r2d2_sqlite::SqliteConnectionManager>,17060
