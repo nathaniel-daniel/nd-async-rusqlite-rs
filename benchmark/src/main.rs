@@ -35,8 +35,7 @@ const SET_WAL_MODE_SQL: &str = "PRAGMA journal_mode=WAL;";
 const SETUP_SYNCHRONOUS_SQL: &str = "PRAGMA synchronous = NORMAL;";
 const SETUP_TABLE_SQL: &str =
     "CREATE TABLE users (name TEXT NOT NULL, value INTEGER NOT NULL) STRICT;";
-const SETUP_INDEX_SQL: &str = "CREATE INDEX users_name_idx ON users(name);";
-const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL, SETUP_INDEX_SQL];
+const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL];
 const INSERT_USER_SQL: &str = "INSERT INTO users (name, value) VALUES (:name, :value);";
 const GET_USERS_SQL: &str = "SELECT name, value FROM users WHERE name LIKE '%' || :name || '%';";
 
