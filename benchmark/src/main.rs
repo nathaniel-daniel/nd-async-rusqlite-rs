@@ -35,9 +35,10 @@ const SET_WAL_MODE_SQL: &str = "PRAGMA journal_mode=WAL;";
 const SETUP_SYNCHRONOUS_SQL: &str = "PRAGMA synchronous = NORMAL;";
 const SETUP_TABLE_SQL: &str =
     "CREATE TABLE users (name TEXT NOT NULL, value INTEGER NOT NULL) STRICT;";
-const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL];
+const SETUP_INDEX_SQL: &str = "CREATE INDEX users_name_idx ON users(name);";
+const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL, SETUP_INDEX_SQL];
 const INSERT_USER_SQL: &str = "INSERT INTO users (name, value) VALUES (:name, :value);";
-const GET_USERS_SQL: &str = "SELECT name, value FROM users WHERE name = :name;";
+const GET_USERS_SQL: &str = "SELECT name, value FROM users WHERE name LIKE '%' || :name || '%';";
 
 fn try_remove_file(path: impl AsRef<Path>) -> std::io::Result<bool> {
     match std::fs::remove_file(path) {
@@ -116,8 +117,9 @@ fn spawn_operation<D>(
         Operation::Read(name) => {
             set.spawn(async move {
                 let users = database_impl.read(name.clone()).await?;
+                let name_lower = name.to_lowercase();
                 for user in users {
-                    assert!(user.name == name);
+                    assert!(user.name.to_lowercase().contains(&name_lower));
                     assert!(user.value != u32::MAX);
                 }
                 anyhow::Ok(())
