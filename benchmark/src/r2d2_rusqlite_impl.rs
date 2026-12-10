@@ -3,6 +3,7 @@ use crate::DatabaseImpl;
 use crate::GET_USERS_SQL;
 use crate::INSERT_USER_SQL;
 use crate::SET_WAL_MODE_SQL;
+use crate::SETUP_INDEX_SQL;
 use crate::SETUP_SYNCHRONOUS_SQL;
 use crate::SETUP_TABLE_SQL;
 use crate::User;
@@ -43,6 +44,7 @@ impl DatabaseImpl for r2d2::Pool<r2d2_sqlite::SqliteConnectionManager> {
             let connection = self_clone.get()?;
 
             connection.execute(SETUP_TABLE_SQL, [])?;
+            connection.execute(SETUP_INDEX_SQL, [])?;
 
             anyhow::Ok(())
         })

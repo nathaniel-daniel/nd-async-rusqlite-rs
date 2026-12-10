@@ -35,7 +35,8 @@ const SET_WAL_MODE_SQL: &str = "PRAGMA journal_mode=WAL;";
 const SETUP_SYNCHRONOUS_SQL: &str = "PRAGMA synchronous = NORMAL;";
 const SETUP_TABLE_SQL: &str =
     "CREATE TABLE users (name TEXT NOT NULL, value INTEGER NOT NULL) STRICT;";
-const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL];
+const SETUP_INDEX_SQL: &str = "CREATE INDEX users_name_idx ON users(name);";
+const SETUP_SQL: &[&str] = &[SETUP_SYNCHRONOUS_SQL, SETUP_TABLE_SQL, SETUP_INDEX_SQL];
 const INSERT_USER_SQL: &str = "INSERT INTO users (name, value) VALUES (:name, :value);";
 const GET_USERS_SQL: &str = "SELECT name, value FROM users WHERE name = :name;";
 
@@ -105,11 +106,17 @@ where
     Ok(())
 }
 
-async fn run_benchmark<D>(operations_split: f32, rng_seed: u64) -> anyhow::Result<Duration>
+async fn run_benchmark<D>(
+    label: &str,
+    operations_split: f32,
+    rng_seed: u64,
+) -> anyhow::Result<Duration>
 where
     D: DatabaseImpl,
 {
     let concurrency_limit = 32;
+
+    println!("Testing \"{label}\"...");
 
     try_remove_file(DATABASE_PATH)?;
     try_remove_file(format!("{DATABASE_PATH}-shm"))?;
@@ -160,15 +167,32 @@ async fn async_main() -> anyhow::Result<()> {
     let rng_seed = 12345;
     let operations_split = 0.8;
 
-    let async_connection_time =
-        run_benchmark::<nd_async_rusqlite::AsyncConnection>(operations_split, rng_seed).await?;
-    let wal_pool_time =
-        run_benchmark::<nd_async_rusqlite::WalPool>(operations_split, rng_seed).await?;
-    let rusqlite_mutex_time =
-        run_benchmark::<Arc<Mutex<rusqlite::Connection>>>(operations_split, rng_seed).await?;
-    let tokio_rusqlite_time =
-        run_benchmark::<tokio_rusqlite::Connection>(operations_split, rng_seed).await?;
+    let async_connection_time = run_benchmark::<nd_async_rusqlite::AsyncConnection>(
+        "nd_async_rusqlite::AsyncConnection",
+        operations_split,
+        rng_seed,
+    )
+    .await?;
+    let wal_pool_time = run_benchmark::<nd_async_rusqlite::WalPool>(
+        "nd_async_rusqlite::WalPool",
+        operations_split,
+        rng_seed,
+    )
+    .await?;
+    let rusqlite_mutex_time = run_benchmark::<Arc<Mutex<rusqlite::Connection>>>(
+        "Arc<Mutex<rusqlite::Connection>>",
+        operations_split,
+        rng_seed,
+    )
+    .await?;
+    let tokio_rusqlite_time = run_benchmark::<tokio_rusqlite::Connection>(
+        "tokio_rusqlite::Connection",
+        operations_split,
+        rng_seed,
+    )
+    .await?;
     let r2d2_time = run_benchmark::<r2d2::Pool<r2d2_sqlite::SqliteConnectionManager>>(
+        "r2d2::Pool<r2d2_sqlite::SqliteConnectionManager>",
         operations_split,
         rng_seed,
     )
