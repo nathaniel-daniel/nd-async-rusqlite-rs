@@ -28,7 +28,7 @@ static NAMES: LazyLock<Vec<&str>> = LazyLock::new(|| {
         .collect()
 });
 
-const OPERATIONS: u64 = 100_000;
+const OPERATIONS: usize = 100_000;
 const DATABASE_PATH: &str = "database.db";
 
 const SET_WAL_MODE_SQL: &str = "PRAGMA journal_mode=WAL;";
@@ -71,39 +71,60 @@ trait DatabaseImpl: Clone + Send + Sized + 'static {
     async fn shutdown(self) -> anyhow::Result<()>;
 }
 
-fn spawn_operation<D>(
+enum Operation {
+    Write(User),
+    Read(String),
+}
+
+fn generate_operations(
     rng: &mut StdRng,
     operations_split: f32,
+    count: usize,
+) -> anyhow::Result<Vec<Operation>> {
+    let mut operations = Vec::with_capacity(count);
+
+    for _ in 0..count {
+        let target_name = NAMES.choose(rng).context("Missing name")?.to_string();
+        let is_write = rng.random_range(0.0..1.0) > operations_split;
+        if is_write {
+            operations.push(Operation::Write(User {
+                name: target_name,
+                value: rng.random_range(..u32::MAX),
+            }));
+        } else {
+            operations.push(Operation::Read(target_name));
+        }
+    }
+
+    Ok(operations)
+}
+
+fn spawn_operation<D>(
     database_impl: &D,
+    operation: Operation,
     set: &mut JoinSet<anyhow::Result<()>>,
-) -> anyhow::Result<()>
-where
+) where
     D: DatabaseImpl,
 {
-    let target_name = NAMES.choose(rng).context("Missing name")?.to_string();
-    let is_write = rng.random_range(0.0..1.0) > operations_split;
     let database_impl = database_impl.clone();
-    if is_write {
-        let user = User {
-            name: target_name.clone(),
-            value: rng.random_range(..u32::MAX),
-        };
-
-        set.spawn(async move {
-            database_impl.write(user).await?;
-            anyhow::Ok(())
-        });
-    } else {
-        set.spawn(async move {
-            let users = database_impl.read(target_name.clone()).await?;
-            for user in users {
-                assert!(user.name == target_name);
-                assert!(user.value != u32::MAX);
-            }
-            anyhow::Ok(())
-        });
+    match operation {
+        Operation::Write(user) => {
+            set.spawn(async move {
+                database_impl.write(user).await?;
+                anyhow::Ok(())
+            });
+        }
+        Operation::Read(name) => {
+            set.spawn(async move {
+                let users = database_impl.read(name.clone()).await?;
+                for user in users {
+                    assert!(user.name == name);
+                    assert!(user.value != u32::MAX);
+                }
+                anyhow::Ok(())
+            });
+        }
     }
-    Ok(())
 }
 
 async fn run_benchmark<D>(
@@ -124,7 +145,6 @@ where
 
     let database_impl = D::new().await?;
 
-    // TODO: Pregenerate operations.
     let mut rng = StdRng::seed_from_u64(rng_seed);
 
     database_impl.setup().await?;
@@ -138,12 +158,15 @@ where
         database_impl.write(user).await?;
     }
 
+    let operations = generate_operations(&mut rng, operations_split, OPERATIONS)?;
+    let mut operations_iter = operations.into_iter();
     let mut set = JoinSet::new();
     let start = Instant::now();
     let mut operation = 0;
 
     for _ in 0..concurrency_limit {
-        spawn_operation(&mut rng, operations_split, &database_impl, &mut set)?;
+        let next_operation = operations_iter.next().context("Missing operation")?;
+        spawn_operation(&database_impl, next_operation, &mut set);
         operation += 1;
     }
 
@@ -151,7 +174,8 @@ where
         result??;
 
         if operation < OPERATIONS {
-            spawn_operation(&mut rng, operations_split, &database_impl, &mut set)?;
+            let next_operation = operations_iter.next().context("Missing operation")?;
+            spawn_operation(&database_impl, next_operation, &mut set);
             operation += 1;
         }
     }
